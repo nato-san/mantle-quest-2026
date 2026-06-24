@@ -1,0 +1,8 @@
+.next/
+.next-mantle/
+node_modules/
+savepoints/
+.DS_Store
+*.log
+.env*
+!.env.example
