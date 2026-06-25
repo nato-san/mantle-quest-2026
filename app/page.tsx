@@ -453,6 +453,12 @@ function StartScreen({
   onDemo: () => void;
   onToggleMusic: () => void;
 }) {
+  const openDemoMode = () => {
+    if (window.confirm("DEMO MODEを開きますか？\n通常のセーブデータには影響しません。")) {
+      onDemo();
+    }
+  };
+
   return (
     <main className="phone-page">
       <section className="phone-viewport start-screen flex flex-col items-center px-7 py-6 text-center">
@@ -470,9 +476,15 @@ function StartScreen({
 
         <div className="flex h-[32%] w-full items-center justify-center">
           <div className="relative flex flex-col items-center">
-            <div className="pixel-character flex h-36 w-28 items-end justify-center overflow-visible">
+            <button
+              aria-label="DEMO MODEを開く"
+              className="pixel-character flex h-36 w-28 items-end justify-center overflow-visible bg-transparent p-0 active:translate-y-px"
+              title="DEMO MODE"
+              type="button"
+              onClick={openDemoMode}
+            >
               <Netogif className="max-h-[138px] w-auto max-w-[124px] drop-shadow-[3px_3px_0_rgba(0,0,0,0.75)]" />
-            </div>
+            </button>
             <div className="h-2 w-24 bg-[#00ff88]/35" />
             <p className="mt-3 text-[9px] font-bold text-white/65">Created by nato-san</p>
           </div>
@@ -481,9 +493,6 @@ function StartScreen({
         <nav className="retro-menu flex h-[31%] w-full flex-col justify-center gap-3">
           <button className="pixel-button w-full font-black" type="button" onClick={onStart}>
             START
-          </button>
-          <button className="pixel-button w-full font-black" type="button" onClick={onDemo}>
-            DEMO MODE
           </button>
           {hasSave ? (
             <button className="pixel-button w-full font-black" type="button" onClick={onContinue}>
