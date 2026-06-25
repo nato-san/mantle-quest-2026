@@ -3203,11 +3203,7 @@ function Stage6SchoolSort({
             <div className="stage6-blackboard">
               <span>QUESTION</span>
               <strong>{status === "failed" ? "TIME UP!" : "どのカテゴリかな？"}</strong>
-              <p>
-                {status === "failed"
-                  ? `SCORE ${score} / 8`
-                  : `${currentItem.label} を正しい箱へ！`}
-              </p>
+              <p>{status === "failed" ? `SCORE ${score} / 8` : `${currentItem.label} を正しい箱へ！`}</p>
             </div>
 
             <div className={`stage6-classroom ${status === "failed" ? "is-failed" : ""}`}>
@@ -3223,10 +3219,14 @@ function Stage6SchoolSort({
                     <span>SCORE {score} / 8</span>
                   </div>
                 ) : (
-                  <div key={`${currentItem.label}-${fallKey}`} className="stage6-falling-item">
-                    <span>{currentItem.icon}</span>
-                    <strong>{currentItem.label}</strong>
-                    <small>{schoolSortHints[currentItem.label]}</small>
+                  <div key={`${currentItem.label}-${fallKey}`} className="stage6-side-blackboard">
+                    <span>ITEM</span>
+                    <div className="stage6-side-item">
+                      <span>{currentItem.icon}</span>
+                      <strong>{currentItem.label}</strong>
+                      <small>{schoolSortHints[currentItem.label]}</small>
+                    </div>
+                    <p>A / S / Dで仕分けよう</p>
                   </div>
                 )}
               </div>
