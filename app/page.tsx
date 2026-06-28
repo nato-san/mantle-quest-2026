@@ -22,6 +22,7 @@ type SaveKey =
   | "endingViewed";
 
 type SaveData = Record<SaveKey, boolean>;
+type Language = "ja" | "en";
 type LetterStatus = "correct" | "present" | "absent";
 type GameStatus = "intro" | "playing" | "clear" | "failed";
 type CraftActionId = "cut" | "paste" | "fold" | "check";
@@ -56,6 +57,7 @@ const defaultSave: SaveData = {
 const saveKeys = Object.keys(defaultSave) as SaveKey[];
 const castleRevealSeenKey = "mantleCastleRevealSeen";
 const musicEnabledKey = "mantleMusicEnabled";
+const languageKey = "mantleLanguage";
 const stageMusicTracks: Partial<Record<StageId, string>> = {
   1: "/assets/audio/mantle_stage1.mp3",
   2: "/assets/audio/mantle_stage2.mp3",
@@ -79,6 +81,20 @@ const craftActions: Array<{ id: CraftActionId; label: string; icon: string }> = 
   { id: "fold", label: "折る", icon: "📃" },
   { id: "check", label: "確認", icon: "👀" },
 ];
+const craftActionLabels: Record<Language, Record<CraftActionId, string>> = {
+  ja: {
+    cut: "切る",
+    paste: "貼る",
+    fold: "折る",
+    check: "確認",
+  },
+  en: {
+    cut: "CUT",
+    paste: "PASTE",
+    fold: "FOLD",
+    check: "CHECK",
+  },
+};
 const colorDrops = [
   { name: "RED", color: "#ff4d4d" },
   { name: "BLUE", color: "#3b82f6" },
@@ -161,10 +177,38 @@ const pizzaSlotSymbols: PizzaSymbol[] = [
   { name: "ONION", icon: "🧅", kind: "miss" },
   { name: "OLIVE", icon: "🫒", kind: "miss" },
 ];
-const pizzaRoundTargets: Array<{ title: string; hint: string; kind: PizzaSymbol["kind"]; reels: number; targetName: string; icon: string }> = [
-  { title: "DOUGH", hint: "生地を集めよう", kind: "dough", reels: 1, targetName: "DOUGH", icon: "🫓" },
-  { title: "CHEESE", hint: "チーズを2つ揃えよう", kind: "topping", reels: 2, targetName: "CHEESE", icon: "🧀" },
-  { title: "MANTLE", hint: "Mantleを3つ揃えよう", kind: "mantle", reels: 3, targetName: "MANTLE", icon: "🟢" },
+const pizzaRoundTargets: Array<{
+  title: string;
+  hint: Record<Language, string>;
+  kind: PizzaSymbol["kind"];
+  reels: number;
+  targetName: string;
+  icon: string;
+}> = [
+  {
+    title: "DOUGH",
+    hint: { ja: "生地を集めよう", en: "Collect the dough!" },
+    kind: "dough",
+    reels: 1,
+    targetName: "DOUGH",
+    icon: "🫓",
+  },
+  {
+    title: "CHEESE",
+    hint: { ja: "チーズを2つ揃えよう", en: "Match 2 cheeses!" },
+    kind: "topping",
+    reels: 2,
+    targetName: "CHEESE",
+    icon: "🧀",
+  },
+  {
+    title: "MANTLE",
+    hint: { ja: "Mantleを3つ揃えよう", en: "Match 3 Mantle marks!" },
+    kind: "mantle",
+    reels: 3,
+    targetName: "MANTLE",
+    icon: "🟢",
+  },
 ];
 const schoolSortItems: Array<{ label: string; icon: string; category: SortCategory }> = [
   { label: "Book", icon: "📘", category: "school" },
@@ -186,25 +230,47 @@ const schoolSortItems: Array<{ label: string; icon: string; category: SortCatego
   { label: "Umbrella", icon: "☂️", category: "other" },
   { label: "Socks", icon: "🧦", category: "other" },
 ];
-const schoolSortHints: Record<string, string> = {
-  Book: "学校で使う本",
-  Pencil: "学校で使う鉛筆",
-  Chalk: "黒板に書く道具",
-  Eraser: "学校で使う消しゴム",
-  Desk: "教室にある机",
-  Bell: "学校のチャイム",
-  MNT: "Mantleの通貨",
-  Wallet: "暗号資産を保管するもの",
-  Chain: "ブロックチェーン",
-  Bridge: "チェーン同士をつなぐもの",
-  Token: "暗号資産のトークン",
-  Gas: "取引に必要な手数料",
-  Pizza: "食べ物",
-  Banana: "果物",
-  Coffee: "飲み物",
-  Guitar: "楽器",
-  Umbrella: "雨の日に使うもの",
-  Socks: "衣類",
+const schoolSortHints: Record<Language, Record<string, string>> = {
+  ja: {
+    Book: "学校で使う本",
+    Pencil: "学校で使う鉛筆",
+    Chalk: "黒板に書く道具",
+    Eraser: "学校で使う消しゴム",
+    Desk: "教室にある机",
+    Bell: "学校のチャイム",
+    MNT: "Mantleの通貨",
+    Wallet: "暗号資産を保管するもの",
+    Chain: "ブロックチェーン",
+    Bridge: "チェーン同士をつなぐもの",
+    Token: "暗号資産のトークン",
+    Gas: "取引に必要な手数料",
+    Pizza: "食べ物",
+    Banana: "果物",
+    Coffee: "飲み物",
+    Guitar: "楽器",
+    Umbrella: "雨の日に使うもの",
+    Socks: "衣類",
+  },
+  en: {
+    Book: "Used at school",
+    Pencil: "Used for writing",
+    Chalk: "Used on a blackboard",
+    Eraser: "Used to erase mistakes",
+    Desk: "Found in a classroom",
+    Bell: "School chime",
+    MNT: "Mantle currency",
+    Wallet: "Stores crypto assets",
+    Chain: "Blockchain network",
+    Bridge: "Connects chains",
+    Token: "Crypto asset token",
+    Gas: "Transaction fee",
+    Pizza: "Food",
+    Banana: "Fruit",
+    Coffee: "Drink",
+    Guitar: "Musical instrument",
+    Umbrella: "Used on rainy days",
+    Socks: "Clothing",
+  },
 };
 const bosses = [
   { name: "Aki", speed: 0.9, ballSpeed: 2, racketScale: 1, icon: "🧑‍💼" },
@@ -212,15 +278,36 @@ const bosses = [
   { name: "うめぇ", speed: 0.9, ballSpeed: 2, racketScale: 0.5, icon: "🧑‍🚀" },
 ];
 const bossVictoryDialogues = [
-  { speaker: "Aki", text: "わぁ、とてもがんばりましたね！" },
-  { speaker: "takimi", text: "正直、あなたの成長には驚かされました。" },
-  { speaker: "うめぇ", text: "これからも頑張れよ！" },
+  {
+    speaker: "Aki",
+    text: { ja: "わぁ、とてもがんばりましたね！", en: "Wow, you worked so hard!" },
+  },
+  {
+    speaker: "takimi",
+    text: {
+      ja: "正直、あなたの成長には驚かされました。",
+      en: "Honestly, your growth surprised me.",
+    },
+  },
+  {
+    speaker: "うめぇ",
+    text: { ja: "これからも頑張れよ！", en: "Keep going from here!" },
+  },
   {
     speaker: "Aki・takimi・うめぇ",
-    text: "これからも、一緒にMantleJPを盛り上げていきましょう！",
+    text: {
+      ja: "これからも、一緒にMantleJPを盛り上げていきましょう！",
+      en: "Let's keep making Mantle JP exciting together!",
+    },
   },
-  { speaker: "Aki", text: "これをあなたに…" },
-  { speaker: "ITEM GET", text: "宝箱を手に入れた" },
+  {
+    speaker: "Aki",
+    text: { ja: "これをあなたに…", en: "This is for you..." },
+  },
+  {
+    speaker: "ITEM GET",
+    text: { ja: "宝箱を手に入れた", en: "You got a treasure chest!" },
+  },
 ] as const;
 const stage1Words = [
   "TOKEN",
@@ -319,6 +406,98 @@ const stages: Array<{
     shortTitle: "School Sort",
   },
 ];
+
+const stageEnglishTitles: Record<StageId, string> = {
+  1: "Mantle × RWA: Calling New-Era Creators\n— Imagine Daily Life with RWA —",
+  2: "Hinamatsuri Event\n— Create Art for the Mantle Intern's Sister —\nPart 1",
+  3: "Hinamatsuri Event\n— Create Art for the Mantle Intern's Sister —\nPart 2",
+  4: "Mantle Spring Creative Marathon",
+  5: "Celebrating Bitcoin Pizza Day by eating a pizza?",
+  6: "New Semester Support Campaign\n— Become a Teacher at Mantle School —",
+};
+
+function getStageTitle(stageId: StageId, language: Language) {
+  return language === "en" ? stageEnglishTitles[stageId] : stages[stageId - 1]?.title;
+}
+
+const stageClearContent: Record<
+  StageId,
+  {
+    comment: Record<Language, string>;
+    result: Record<Language, string>;
+  }
+> = {
+  1: {
+    comment: {
+      ja: "私にとってMantleとの出会いがこのキャンペーンでした。RWAの知識も「ポケカのやつ？」くらいしかなく、RWAとは何かと学び、考える機会になりました。ショートストーリーにも初チャレンジでした。",
+      en: "This campaign was my first encounter with Mantle. At the time, my understanding of RWA was basically, \"Is that like Pokemon cards?\" It became a chance for me to learn what RWA really means and think about it more deeply. It was also my first attempt at writing a short story.",
+    },
+    result: {
+      ja: "参加賞　50USDT",
+      en: "Participation Prize 50 USDT",
+    },
+  },
+  2: {
+    comment: {
+      ja: "このキャンペーンを教えてくれた友人が、「ここのコミュニティにぬいぐるみと万博好きな子がいるよ」と教えてくれ、仲良くなりたい下心で参加しました（笑）ぬいぐるみだとネタ被りになるので、初めてパペット作りに挑みました。動画もここまでしっかり作ったのは初だったかも！ポップアップカードとぬいぐるみをどうストーリーで繋げるかにはとても悩みました。ちなみに冒頭のお雛様は、4歳の娘の作品です😁",
+      en: "A friend who told me about this campaign said, \"There is someone in this community who loves plushies and Expo stuff,\" so I joined with the very honest hidden motive of wanting to become friends. Since plushies would overlap with their idea, I challenged myself to make a puppet for the first time. This may also have been the first time I made a video this seriously. I struggled a lot with how to connect the pop-up card and the plushie in one story. The hina dolls at the beginning were made by my 4-year-old daughter.",
+    },
+    result: {
+      ja: "ベストアート賞　100USDT",
+      en: "Best Art Award 100 USDT",
+    },
+  },
+  3: {
+    comment: {
+      ja: "ひな祭りキャンペーンの2投稿目。周りのレベルが高すぎたのに焦りを感じて作りました（笑）まぁ、純粋にパンケーキを作りたかったってのもありますが…ありがたいことに、このパンケーキはグローバルの方でコミュニティアートとして取り上げて頂き、その後の各国コミュニティの翻訳でたくさんの国の人に見て頂けました。",
+      en: "This was my second post for the Hinamatsuri campaign. I felt rushed because everyone around me was creating at such a high level. To be honest, I also simply wanted to make pancakes. Thankfully, this pancake was featured globally as community art, and through translations by communities in many countries, people around the world got to see it.",
+    },
+    result: {
+      ja: "なし",
+      en: "None",
+    },
+  },
+  4: {
+    comment: {
+      ja: "グローバルのキャンペーン、初参加作品です。ステンドグラス風の作品は、黒い画用紙と5色のカラーセロファンの組み合わせで作っています。切り絵からの貼り付けなので、ほかの作品よりもシンプルですが時間はめちゃくちゃかかりました…晴れた日に光を通すとすごくキレイなのですが、なかなか晴れ間に出会えず動画が綺麗に撮れなかったのが心残りです。",
+      en: "This was my first entry in a global campaign. The stained-glass style artwork was made with black construction paper and five colors of cellophane. The process was simpler than some of my other works because it was cut paper and pasted cellophane, but it took a huge amount of time. It looks beautiful when sunlight passes through it, so I only wish I had been able to film it on a sunnier day.",
+    },
+    result: {
+      ja: "Lucky Draw　$50(MNT)",
+      en: "Lucky Draw $50 (MNT)",
+    },
+  },
+  5: {
+    comment: {
+      ja: "最初、ポップアップカードだけ作ってたのですが、途中から「ピザデーなんやから、リアルピザいれたいぞ！」と思い、リアルピザシーンを入れました。実は、映像のピザの前にサイ●リアでピザとパペットの撮影したんですが、「宅配に見えないじゃん！」ということと「注文したピザには₿マークついてるじゃん」ってこだわりが爆発し、家族に頼み込んで夕飯にピザを買いに行きました（笑）無事₿マークもチーズで作れて満足しましたが、その後、メインだったはずのポップアップカードとのストーリーが繋がらず、結局ポップアップカードはおまけみたいな位置になってしまいました😂",
+      en: "At first, I was only making a pop-up card, but partway through I thought, \"It is Pizza Day, so I need a real pizza scene!\" I actually filmed a puppet with pizza at Saizeriya before the pizza scene in the final video, but then my obsession kicked in: \"That does not look like delivery!\" and \"The ordered pizza should have a Bitcoin mark!\" So I begged my family to go buy pizza for dinner. I was happy that I managed to make the Bitcoin mark with cheese, but after that, I could not connect the story back to the pop-up card that was supposed to be the main part. In the end, the pop-up card became almost like a bonus.",
+    },
+    result: {
+      ja: "4-6位　$30 in MNT",
+      en: "4th-6th Place $30 in MNT",
+    },
+  },
+  6: {
+    comment: {
+      ja: "1番苦しかったのはこの作品かもってくらい悩みながら作りました。AIに詳しくない人間がAIについて先生のフリして語るとか…ハードル高すぎ！結果、AI関連なのに画用紙を駆使したフィジカルアートと手入力のスライド、ずんだもんメーカーでイントネーションを調整しながら音声入力…と、AIとは程遠いアナログな作り方をした作品が出来上がりました😂内容に不安もあったものの、作品は過去一の反響を頂き、約7000インプとたくさんの人に見て頂けました！",
+      en: "This may have been the hardest piece for me because I struggled with it so much. Pretending to teach about AI when I am not an AI expert felt like an impossibly high hurdle. In the end, even though the theme was AI, I made something very analog: physical art with construction paper, manually typed slides, and voice recording with Zundamon Maker while carefully adjusting the intonation. It was far from an AI-like workflow. I was nervous about the content, but it received the strongest response of any of my works so far, reaching about 7,000 impressions.",
+    },
+    result: {
+      ja: "AI部門最優秀賞　200USDT",
+      en: "AI Category Grand Prize 200 USDT",
+    },
+  },
+};
+
+function getStageClearText(stageId: StageId, language: Language) {
+  return {
+    comment: stageClearContent[stageId].comment[language],
+    result: stageClearContent[stageId].result[language],
+    resultLabel: language === "en" ? "Result" : "作品結果",
+    postLink: language === "en" ? "View original post" : "投稿内容はこちら",
+    backToMap: "BACK TO MAP",
+  };
+}
 
 function readSave(): SaveData {
   if (typeof window === "undefined") {
@@ -440,17 +619,21 @@ function PortraitLock() {
 
 function StartScreen({
   hasSave,
+  language,
   musicEnabled,
   onStart,
   onContinue,
   onDemo,
+  onToggleLanguage,
   onToggleMusic,
 }: {
   hasSave: boolean;
+  language: Language;
   musicEnabled: boolean;
   onStart: () => void;
   onContinue: () => void;
   onDemo: () => void;
+  onToggleLanguage: () => void;
   onToggleMusic: () => void;
 }) {
   const openDemoMode = () => {
@@ -509,6 +692,16 @@ function StartScreen({
           >
             <span className="mr-2" aria-hidden="true">{musicEnabled ? "🔊" : "🔇"}</span>
             SOUND {musicEnabled ? "ON" : "OFF"}
+          </button>
+          <button
+            aria-label={language === "ja" ? "Switch language to English" : "日本語表示に切り替える"}
+            aria-pressed={language === "en"}
+            className="pixel-button w-full font-black"
+            title={language === "ja" ? "Englishに切り替える" : "日本語に切り替える"}
+            type="button"
+            onClick={onToggleLanguage}
+          >
+            LANGUAGE {language === "ja" ? "JP" : "EN"}
           </button>
         </nav>
 
@@ -802,7 +995,9 @@ function StageClearReward({
   );
 }
 
-function WordleRules() {
+function WordleRules({ language }: { language: Language }) {
+  const isEn = language === "en";
+
   return (
     <div className="stage1-rules grid grid-cols-3 gap-2 border-2 border-white/70 bg-black/90 p-3 text-center">
       <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">LETTER GUIDE</p>
@@ -811,21 +1006,63 @@ function WordleRules() {
           A
         </span>
         <span className="text-[9px] font-black text-[#00ff88]">MATCH</span>
-        <span className="text-[8px] leading-3 text-white/65">文字・場所<br />どちらも正解</span>
+        <span className="text-[8px] leading-3 text-white/65">
+          {isEn ? (
+            <>
+              Right letter
+              <br />
+              right place
+            </>
+          ) : (
+            <>
+              文字・場所
+              <br />
+              どちらも正解
+            </>
+          )}
+        </span>
       </div>
       <div className="grid place-items-center gap-1 border-r border-white/20 pr-2">
         <span className="grid h-7 w-7 place-items-center border-2 border-yellow-300 bg-yellow-300 text-xs font-black text-black">
           A
         </span>
         <span className="text-[9px] font-black text-yellow-300">MOVE</span>
-        <span className="text-[8px] leading-3 text-white/65">文字は正解<br />場所が違う</span>
+        <span className="text-[8px] leading-3 text-white/65">
+          {isEn ? (
+            <>
+              Right letter
+              <br />
+              wrong place
+            </>
+          ) : (
+            <>
+              文字は正解
+              <br />
+              場所が違う
+            </>
+          )}
+        </span>
       </div>
       <div className="grid place-items-center gap-1">
         <span className="grid h-7 w-7 place-items-center border-2 border-[#666] bg-[#444] text-xs font-black text-white">
           A
         </span>
         <span className="text-[9px] font-black text-white/60">MISS</span>
-        <span className="text-[8px] leading-3 text-white/65">答えには<br />入っていない</span>
+        <span className="text-[8px] leading-3 text-white/65">
+          {isEn ? (
+            <>
+              Not in
+              <br />
+              the word
+            </>
+          ) : (
+            <>
+              答えには
+              <br />
+              入っていない
+            </>
+          )}
+        </span>
       </div>
     </div>
   );
@@ -918,18 +1155,36 @@ function QuestStartButtons({
 
 function Stage1WordPuzzle({
   demoMode,
+  language,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [answer, setAnswer] = useState("");
   const [status, setStatus] = useState<GameStatus>("intro");
   const [guesses, setGuesses] = useState<string[]>([]);
   const [currentGuess, setCurrentGuess] = useState("");
-  const [message, setMessage] = useState("RWAワードを当てよう");
+  const [message, setMessage] = useState(() => (language === "en" ? "Guess the word!" : "RWAワードを当てよう"));
+
+  const stage1Text = {
+    introMessage: isEn ? "Guess the word!" : "RWAワードを当てよう",
+    startMessage: isEn ? "Enter a 5-letter word, then press ENTER" : "5文字の英単語を入れてENTER",
+    readyMessage: isEn ? "Press ENTER to submit" : "ENTERで回答できます",
+    shortGuess: isEn ? "Enter all 5 letters first" : "5文字そろえてから回答してください",
+    invalidWord: isEn ? "Not in the dictionary" : "辞書にない単語です",
+    correct: isEn ? "Correct!" : "正解！",
+    answerWas: (word: string) => (isEn ? `The answer was ${word}` : `正解は ${word} でした`),
+    nextTry: isEn ? "Next row. Try again!" : "次の行へ進みました。もう一度！",
+    legendCorrect: isEn ? "Right letter, right place" : "文字・場所が正解",
+    legendPresent: isEn ? "Right letter, wrong place" : "場所が違う",
+    legendAbsent: isEn ? "Not in the answer" : "含まれない",
+    deleteLabel: isEn ? "Delete one letter" : "1文字消す",
+  };
 
   const scoredGuesses = useMemo(
     () =>
@@ -965,7 +1220,7 @@ function Stage1WordPuzzle({
     setStatus("playing");
     setGuesses([]);
     setCurrentGuess("");
-    setMessage("5文字の英単語を入れてENTER");
+    setMessage(stage1Text.startMessage);
   }
 
   function addLetter(letter: string) {
@@ -974,7 +1229,7 @@ function Stage1WordPuzzle({
     }
 
     setCurrentGuess((current) => `${current}${letter}`);
-    setMessage("ENTERで回答できます");
+    setMessage(stage1Text.readyMessage);
   }
 
   function deleteLetter() {
@@ -991,12 +1246,12 @@ function Stage1WordPuzzle({
     }
 
     if (currentGuess.length !== 5) {
-      setMessage("5文字そろえてから回答してください");
+      setMessage(stage1Text.shortGuess);
       return;
     }
 
     if (!stage1AllowedGuessSet.has(currentGuess)) {
-      setMessage("辞書にない単語です");
+      setMessage(stage1Text.invalidWord);
       return;
     }
 
@@ -1005,18 +1260,18 @@ function Stage1WordPuzzle({
 
     if (currentGuess === answer) {
       setStatus("clear");
-      setMessage("正解！");
+      setMessage(stage1Text.correct);
       return;
     }
 
     if (nextGuesses.length >= 6) {
       setStatus("failed");
-      setMessage(`正解は ${answer} でした`);
+      setMessage(stage1Text.answerWas(answer));
       return;
     }
 
     setCurrentGuess("");
-    setMessage("次の行へ進みました。もう一度！");
+    setMessage(stage1Text.nextTry);
   }
 
   function handleKeyPress(key: string) {
@@ -1055,6 +1310,12 @@ function Stage1WordPuzzle({
     return () => window.removeEventListener("keydown", handlePhysicalKeyboard);
   });
 
+  useEffect(() => {
+    if (status === "intro") {
+      setMessage(stage1Text.introMessage);
+    }
+  }, [language, status]);
+
   const boardRows = Array.from({ length: 6 }, (_, rowIndex) => {
     const submitted = scoredGuesses[rowIndex];
     const rowWord = submitted?.guess ?? (rowIndex === guesses.length ? currentGuess : "");
@@ -1070,7 +1331,7 @@ function Stage1WordPuzzle({
         <section className="phone-viewport phone-grid-bg clear-safe-area flex flex-col items-center px-4 text-center">
           <p className="text-[9px] text-[#00ff88]">STAGE 1 COMPLETE</p>
           <h1 className="mt-1 text-2xl font-black text-[#00ff88] mantle-glow">STAGE CLEAR!</h1>
-          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{stages[0].title}</p>
+          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{getStageTitle(1, language)}</p>
 
           <img
             alt="ステージ1 RWAショートストーリー作品"
@@ -1080,16 +1341,12 @@ function Stage1WordPuzzle({
 
           <div className="w-full border-2 border-white bg-black p-3 text-left text-[10px] leading-[1.7] text-white/80">
             <p className="mb-1 text-[#00ff88]">COMMENT</p>
-            <p>
-              私にとってMantleとの出会いがこのキャンペーンでした。
-              RWAの知識も「ポケカのやつ？」くらいしかなく、RWAとは何かと学び、考える機会になりました。
-              ショートストーリーにも初チャレンジでした。
-            </p>
+            <p>{getStageClearText(1, language).comment}</p>
           </div>
 
           <div className="mt-2 flex w-full items-center justify-between border-2 border-[#00ff88] bg-black px-3 py-2 text-[10px]">
-            <span className="text-white/65">作品結果</span>
-            <span className="font-black text-[#00ff88]">参加賞　50USDT</span>
+            <span className="text-white/65">{getStageClearText(1, language).resultLabel}</span>
+            <span className="font-black text-[#00ff88]">{getStageClearText(1, language).result}</span>
           </div>
 
           <a
@@ -1098,12 +1355,12 @@ function Stage1WordPuzzle({
             rel="noreferrer"
             target="_blank"
           >
-            投稿内容はこちら
+            {getStageClearText(1, language).postLink}
           </a>
 
           {demoMode ? <p className="mt-1 text-[8px] text-[#00ff88]">DEMO MODE: SAVE DISABLED</p> : null}
           <button className="pixel-button mt-auto w-full text-xs" type="button" onClick={onClear}>
-            BACK TO MAP
+            {getStageClearText(1, language).backToMap}
           </button>
         </section>
       </main>
@@ -1137,7 +1394,7 @@ function Stage1WordPuzzle({
             <div className="bg-black/70 px-3 py-2">
               <p className="text-[8px] font-black text-[#00ff88]">QUEST TITLE</p>
               <h1 className="mt-1 whitespace-pre-line text-[10px] font-black leading-4 text-white">
-                {stages[0].title}
+                {getStageTitle(1, language)}
               </h1>
             </div>
 
@@ -1155,11 +1412,11 @@ function Stage1WordPuzzle({
               </div>
               <div className="relative border-2 border-white bg-black px-3 py-2 text-[9px] leading-4 text-white/80">
                 <span className="absolute -left-2 top-5 h-3 w-3 rotate-45 border-b-2 border-l-2 border-white bg-black" />
-                5文字の英単語を、6回以内に当てよう！
+                {isEn ? "Guess the 5-letter English word in 6 tries!" : "5文字の英単語を、6回以内に当てよう！"}
               </div>
             </div>
 
-            <WordleRules />
+            <WordleRules language={language} />
             <div className={`mt-auto ${demoMode ? "grid grid-cols-2 gap-2" : "grid"}`}>
               <button className="stage1-start-button w-full border-2 border-[#00ff88] bg-[#00ff88] py-3 text-xs font-black text-black shadow-[4px_4px_0_#145c3a] active:translate-y-px" type="button" onClick={startPuzzle}>START QUEST</button>
               {demoMode ? (
@@ -1208,9 +1465,9 @@ function Stage1WordPuzzle({
                 <p className="mt-1 min-h-4 text-[10px] font-black text-[#00ff88]">{message}</p>
               </div>
               <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[8px] text-white/70">
-                <span><b className="text-[#00ff88]">■</b> 文字・場所が正解</span>
-                <span><b className="text-yellow-300">■</b> 場所が違う</span>
-                <span><b className="text-[#777]">■</b> 含まれない</span>
+                <span><b className="text-[#00ff88]">■</b> {stage1Text.legendCorrect}</span>
+                <span><b className="text-yellow-300">■</b> {stage1Text.legendPresent}</span>
+                <span><b className="text-[#777]">■</b> {stage1Text.legendAbsent}</span>
               </div>
             </div>
 
@@ -1259,7 +1516,7 @@ function Stage1WordPuzzle({
                     ))}
                     {rowIndex === 2 ? (
                       <button
-                        aria-label="1文字消す"
+                        aria-label={stage1Text.deleteLabel}
                         className="h-11 w-full border-2 border-white bg-white text-sm font-black text-black"
                         type="button"
                         onClick={() => handleKeyPress("BACK")}
@@ -1279,24 +1536,44 @@ function Stage1WordPuzzle({
 
 function Stage2CraftCombo({
   demoMode,
+  language,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [status, setStatus] = useState<CraftStatus>("intro");
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(20);
   const [currentAction, setCurrentAction] = useState(craftActions[0]);
-  const [message, setMessage] = useState("クラフト作業を素早くこなそう");
+  const [message, setMessage] = useState(() =>
+    language === "en" ? "Complete the craft actions quickly!" : "クラフト作業を素早くこなそう",
+  );
   const [progress, setProgress] = useState(0);
   const [feedback, setFeedback] = useState<CraftFeedback>("idle");
   const timeoutRef = useRef<number | null>(null);
   const intervalRef = useRef<number | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
   const startTimeRef = useRef(0);
+  const stage2Text = {
+    introMessage: isEn ? "Complete the craft actions quickly!" : "クラフト作業を素早くこなそう",
+    startMessage: isEn ? "Tap the matching action!" : "表示された行動を押してね",
+    timeout: isEn ? "Time up! -5" : "時間切れ！ -5",
+    complete: isEn ? "Craft complete!" : "クラフト完成！",
+    miss: isEn ? "Miss! -5" : "ミス！ -5",
+    guide: isEn ? "Quickly tap the same craft action shown on screen!" : "表示されたクラフト行動と同じボタンを素早く押そう！",
+    howToPlay: isEn ? "HOW TO PLAY" : "あそびかた",
+    timeLimit: isEn ? "Time limit" : "制限時間",
+    correctMiss: isEn ? "Correct / Miss" : "正解 / ミス",
+    clear: isEn ? "Clear" : "クリア",
+    craftCompleteLabel: isEn ? "CRAFT COMPLETE" : "クラフト完成",
+    nextAction: isEn ? "NEXT ACTION" : "次の行動",
+    finished: isEn ? "COMPLETE!" : "完成！",
+  };
 
   function clearCraftTimers() {
     if (timeoutRef.current !== null) {
@@ -1341,7 +1618,7 @@ function Stage2CraftCombo({
 
     timeoutRef.current = window.setTimeout(() => {
       setScore((current) => Math.max(0, current - 5));
-      setMessage("時間切れ！ -5");
+      setMessage(stage2Text.timeout);
       showFeedback("miss");
       setProgress((current) => Math.max(0, current - 1));
       const next = pickNextAction(actionId);
@@ -1361,7 +1638,7 @@ function Stage2CraftCombo({
     setProgress(0);
     setFeedback("idle");
     setCurrentAction(firstAction);
-    setMessage("表示された行動を押してね");
+    setMessage(stage2Text.startMessage);
 
     intervalRef.current = window.setInterval(() => {
       const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
@@ -1372,7 +1649,7 @@ function Stage2CraftCombo({
         clearCraftTimers();
         if (scoreRef.current >= 80) {
           setStatus("completing");
-          setMessage("クラフト完成！");
+          setMessage(stage2Text.complete);
           timeoutRef.current = window.setTimeout(() => setStatus("clear"), 2000);
         } else {
           setStatus("failed");
@@ -1405,7 +1682,7 @@ function Stage2CraftCombo({
     } else {
       setScore((current) => Math.max(0, current - 5));
       setProgress((current) => Math.max(0, current - 1));
-      setMessage("ミス！ -5");
+      setMessage(stage2Text.miss);
       showFeedback("miss");
     }
 
@@ -1420,7 +1697,7 @@ function Stage2CraftCombo({
         <section className="phone-viewport phone-grid-bg clear-safe-area flex flex-col items-center px-4 text-center">
           <p className="text-[9px] text-[#00ff88]">STAGE 2 COMPLETE</p>
           <h1 className="mt-1 text-2xl font-black text-[#00ff88] mantle-glow">STAGE CLEAR!</h1>
-          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{stages[1].title}</p>
+          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{getStageTitle(2, language)}</p>
 
           <div className="mt-3 aspect-video w-full shrink-0 overflow-hidden border-2 border-white bg-black">
             <iframe
@@ -1437,18 +1714,13 @@ function Stage2CraftCombo({
           <div className="mt-3 w-full border-2 border-white bg-black p-3 text-left text-[10px] leading-[1.7] text-white/80">
             <p className="mb-1 text-[#00ff88]">COMMENT</p>
             <div className="clear-comment-scroll h-20 overflow-y-auto pr-2">
-              <p>
-                このキャンペーンを教えてくれた友人が、「ここのコミュニティにぬいぐるみと万博好きな子がいるよ」と教えてくれ、仲良くなりたい下心で参加しました（笑）
-                ぬいぐるみだとネタ被りになるので、初めてパペット作りに挑みました。動画もここまでしっかり作ったのは初だったかも！
-                ポップアップカードとぬいぐるみをどうストーリーで繋げるかにはとても悩みました。
-                ちなみに冒頭のお雛様は、4歳の娘の作品です😁
-              </p>
+              <p>{getStageClearText(2, language).comment}</p>
             </div>
           </div>
 
           <div className="mt-2 flex w-full items-center justify-between border-2 border-[#00ff88] bg-black px-3 py-2 text-[10px]">
-            <span className="text-white/65">作品結果</span>
-            <span className="font-black text-[#00ff88]">ベストアート賞　100USDT</span>
+            <span className="text-white/65">{getStageClearText(2, language).resultLabel}</span>
+            <span className="font-black text-[#00ff88]">{getStageClearText(2, language).result}</span>
           </div>
 
           <a
@@ -1457,12 +1729,12 @@ function Stage2CraftCombo({
             rel="noreferrer"
             target="_blank"
           >
-            投稿内容はこちら
+            {getStageClearText(2, language).postLink}
           </a>
 
           {demoMode ? <p className="mt-1 text-[8px] text-[#00ff88]">DEMO MODE: SAVE DISABLED</p> : null}
           <button className="pixel-button mt-auto w-full shrink-0 text-xs" type="button" onClick={onClear}>
-            BACK TO MAP
+            {getStageClearText(2, language).backToMap}
           </button>
         </section>
       </main>
@@ -1476,24 +1748,26 @@ function Stage2CraftCombo({
 
         {status === "intro" ? (
           <div className="flex min-h-0 flex-1 flex-col gap-2 py-2">
-            <QuestTitle>{stages[1].title}</QuestTitle>
+            <QuestTitle>{getStageTitle(2, language)}</QuestTitle>
             <figure className="shrink-0 overflow-hidden bg-black">
               <img alt="ひな祭りイベント キャンペーン" className="block h-auto w-full" src="/assets/campaigns/stage2-3.jpg" />
             </figure>
-            <QuestGuide>表示されたクラフト行動と同じボタンを素早く押そう！</QuestGuide>
+            <QuestGuide>
+              {stage2Text.guide}
+            </QuestGuide>
             <div className="grid grid-cols-3 gap-2 border-2 border-white/70 bg-black/90 p-3 text-center">
-              <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">HOW TO PLAY</p>
+              <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">{stage2Text.howToPlay}</p>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black">20 SEC</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">制限時間</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{stage2Text.timeLimit}</p>
               </div>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black text-[#00ff88]">+10 / -5</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">正解 / ミス</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{stage2Text.correctMiss}</p>
               </div>
               <div>
                 <p className="text-[9px] font-black text-[#00ff88]">80 PT</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">クリア</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{stage2Text.clear}</p>
               </div>
             </div>
             <QuestStartButtons demoMode={demoMode} onStart={startCraft} onSkip={() => setStatus("clear")} />
@@ -1537,12 +1811,12 @@ function Stage2CraftCombo({
                   <div className="craft-action-card relative z-10 w-full shrink-0">
                     <span aria-hidden="true" className="craft-note-pin" />
                     <p className="text-[9px] font-bold text-black/50">
-                      {status === "completing" ? "CRAFT COMPLETE" : "NEXT ACTION"}
+                      {status === "completing" ? stage2Text.craftCompleteLabel : stage2Text.nextAction}
                     </p>
                     <div className="mt-1 flex items-center justify-center gap-3">
                       <span className="text-3xl leading-none">{status === "completing" ? "✨" : currentAction.icon}</span>
                       <span className="text-xl font-black text-[#006b3a]">
-                        {status === "completing" ? "完成！" : currentAction.label}
+                        {status === "completing" ? stage2Text.finished : craftActionLabels[language][currentAction.id]}
                       </span>
                     </div>
                   </div>
@@ -1585,7 +1859,7 @@ function Stage2CraftCombo({
                     onClick={() => chooseAction(action.id)}
                   >
                     <span className="text-2xl leading-none">{action.icon}</span>
-                    <span className="mt-1 text-sm font-black">{action.label}</span>
+                    <span className="mt-1 text-sm font-black">{craftActionLabels[language][action.id]}</span>
                   </button>
                 ))}
               </div>
@@ -1603,24 +1877,42 @@ function Stage2CraftCombo({
 
 function Stage3PancakeFlip({
   demoMode,
+  language,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [status, setStatus] = useState<PancakeStatus>("intro");
   const [successes, setSuccesses] = useState(0);
   const [fails, setFails] = useState(0);
   const [indicator, setIndicator] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [message, setMessage] = useState("タイミングよくパンケーキを返そう");
+  const [message, setMessage] = useState(() =>
+    language === "en" ? "Flip the pancake with perfect timing!" : "タイミングよくパンケーキを返そう",
+  );
   const [panState, setPanState] = useState<PancakePanState>("back");
   const [showFinalPlate, setShowFinalPlate] = useState(false);
   const gaugeTimerRef = useRef<number | null>(null);
   const resultTimerRef = useRef<number | null>(null);
   const roundLockedRef = useRef(false);
+  const stage3Text = {
+    introMessage: isEn ? "Flip the pancake with perfect timing!" : "タイミングよくパンケーキを返そう",
+    startMessage: isEn ? "FLIP inside the center success zone!" : "中央の成功ゾーンでFLIP！",
+    speedUp: isEn ? "Good flip! Speed up!" : "成功！スピードアップ",
+    pancakeDropped: isEn ? "The pancake fell!" : "パンケーキが落ちた！",
+    tryAgain: isEn ? "So close! Try again" : "惜しい！もう一回",
+    guide: isEn ? "Flip inside the green zone. Land 3 good flips!" : "ゲージ中央の緑色でFLIP！3回成功させよう。",
+    howToPlay: isEn ? "HOW TO PLAY" : "あそびかた",
+    clearToWin: isEn ? "Clear to win" : "成功でクリア",
+    gameOver: isEn ? "Game over" : "失敗で終了",
+    fasterEachFlip: isEn ? "Faster each flip" : "成功ごとに加速",
+    gaugeHint: isEn ? "FLIP when the pointer enters PERFECT!" : "ポインターがPERFECTに入ったらFLIP！",
+  };
 
   function clearGaugeTimer() {
     if (gaugeTimerRef.current !== null) {
@@ -1693,7 +1985,7 @@ function Stage3PancakeFlip({
     roundLockedRef.current = false;
     setPanState("back");
     setShowFinalPlate(false);
-    setMessage("中央の成功ゾーンでFLIP！");
+    setMessage(stage3Text.startMessage);
     startGauge(0);
   }
 
@@ -1712,7 +2004,7 @@ function Stage3PancakeFlip({
       setSuccesses(nextSuccesses);
       successRef.current = nextSuccesses;
       setPanState("success");
-      setMessage(nextSuccesses >= 3 ? "PERFECT FLIP!" : "成功！スピードアップ");
+      setMessage(nextSuccesses >= 3 ? "PERFECT FLIP!" : stage3Text.speedUp);
 
       resultTimerRef.current = window.setTimeout(() => {
         resultTimerRef.current = null;
@@ -1734,7 +2026,7 @@ function Stage3PancakeFlip({
     const nextFails = fails + 1;
     setFails(nextFails);
     setPanState("failed");
-    setMessage(nextFails >= 3 ? "パンケーキが落ちた！" : "惜しい！もう一回");
+    setMessage(nextFails >= 3 ? stage3Text.pancakeDropped : stage3Text.tryAgain);
 
     resultTimerRef.current = window.setTimeout(() => {
       resultTimerRef.current = null;
@@ -1765,13 +2057,19 @@ function Stage3PancakeFlip({
     return () => window.removeEventListener("keydown", handleKeyDown);
   });
 
+  useEffect(() => {
+    if (status === "intro") {
+      setMessage(stage3Text.introMessage);
+    }
+  }, [language, status]);
+
   if (status === "clear") {
     return (
       <main className="phone-page">
         <section className="phone-viewport phone-grid-bg clear-safe-area flex flex-col items-center px-4 text-center">
           <p className="text-[9px] text-[#00ff88]">STAGE 3 COMPLETE</p>
           <h1 className="mt-1 text-2xl font-black text-[#00ff88] mantle-glow">STAGE CLEAR!</h1>
-          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{stages[2].title}</p>
+          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{getStageTitle(3, language)}</p>
 
           <div className="mt-3 aspect-video w-full shrink-0 overflow-hidden border-2 border-white bg-black">
             <iframe
@@ -1788,16 +2086,13 @@ function Stage3PancakeFlip({
           <div className="mt-3 w-full border-2 border-white bg-black p-3 text-left text-[10px] leading-[1.7] text-white/80">
             <p className="mb-1 text-[#00ff88]">COMMENT</p>
             <div className="clear-comment-scroll h-20 overflow-y-auto pr-2">
-              <p>
-                ひな祭りキャンペーンの2投稿目。周りのレベルが高すぎたのに焦りを感じて作りました（笑）まぁ、純粋にパンケーキを作りたかったってのもありますが…
-                ありがたいことに、このパンケーキはグローバルの方でコミュニティアートとして取り上げて頂き、その後の各国コミュニティの翻訳でたくさんの国の人に見て頂けました。
-              </p>
+              <p>{getStageClearText(3, language).comment}</p>
             </div>
           </div>
 
           <div className="mt-2 flex w-full items-center justify-between border-2 border-[#00ff88] bg-black px-3 py-2 text-[10px]">
-            <span className="text-white/65">作品結果</span>
-            <span className="font-black text-[#00ff88]">なし</span>
+            <span className="text-white/65">{getStageClearText(3, language).resultLabel}</span>
+            <span className="font-black text-[#00ff88]">{getStageClearText(3, language).result}</span>
           </div>
 
           <a
@@ -1806,12 +2101,12 @@ function Stage3PancakeFlip({
             rel="noreferrer"
             target="_blank"
           >
-            投稿内容はこちら
+            {getStageClearText(3, language).postLink}
           </a>
 
           {demoMode ? <p className="mt-1 text-[8px] text-[#00ff88]">DEMO MODE: SAVE DISABLED</p> : null}
           <button className="pixel-button mt-auto w-full shrink-0 text-xs" type="button" onClick={onClear}>
-            BACK TO MAP
+            {getStageClearText(3, language).backToMap}
           </button>
         </section>
       </main>
@@ -1825,24 +2120,24 @@ function Stage3PancakeFlip({
 
         {status === "intro" ? (
           <div className="flex min-h-0 flex-1 flex-col gap-2 py-2">
-            <QuestTitle>{stages[2].title}</QuestTitle>
+            <QuestTitle>{getStageTitle(3, language)}</QuestTitle>
             <figure className="shrink-0 overflow-hidden bg-black">
               <img alt="ひな祭りイベント キャンペーン" className="block h-auto w-full" src="/assets/campaigns/stage2-3.jpg" />
             </figure>
-            <QuestGuide>ゲージ中央の緑色でFLIP！3回成功させよう。</QuestGuide>
+            <QuestGuide>{stage3Text.guide}</QuestGuide>
             <div className="grid grid-cols-3 gap-2 border-2 border-white/70 bg-black/90 p-3 text-center">
-              <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">HOW TO PLAY</p>
+              <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">{stage3Text.howToPlay}</p>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black text-[#00ff88]">3 FLIPS</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">成功でクリア</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{stage3Text.clearToWin}</p>
               </div>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black">3 MISS</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">失敗で終了</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{stage3Text.gameOver}</p>
               </div>
               <div>
                 <p className="text-[9px] font-black text-yellow-300">SPEED UP</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">成功ごとに加速</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{stage3Text.fasterEachFlip}</p>
               </div>
             </div>
             <QuestStartButtons demoMode={demoMode} onStart={startPancake} onSkip={() => setStatus("clear")} />
@@ -1910,7 +2205,7 @@ function Stage3PancakeFlip({
                 <span>LATE</span>
               </div>
             </div>
-            <p className="mt-1 shrink-0 text-[9px] text-white/55">ポインターがPERFECTに入ったらFLIP！</p>
+            <p className="mt-1 shrink-0 text-[9px] text-white/55">{stage3Text.gaugeHint}</p>
 
             {status === "failed" ? (
               <div className="mt-2 grid shrink-0 grid-cols-2 gap-2">
@@ -1943,13 +2238,16 @@ function Stage3PancakeFlip({
 
 function Stage4ColorCatch({
   demoMode,
+  language,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [status, setStatus] = useState<ColorCatchStatus>("intro");
   const [successes, setSuccesses] = useState(0);
   const [misses, setMisses] = useState(0);
@@ -1959,7 +2257,9 @@ function Stage4ColorCatch({
   ]);
   const [catcherX, setCatcherX] = useState(50);
   const [timeLeft, setTimeLeft] = useState(30);
-  const [message, setMessage] = useState("指定された色を集めよう");
+  const [message, setMessage] = useState(() =>
+    language === "en" ? "Collect the target color!" : "指定された色を集めよう",
+  );
   const [feedback, setFeedback] = useState<{ kind: "get" | "miss"; id: number } | null>(null);
   const [artPulse, setArtPulse] = useState(false);
   const [missFlash, setMissFlash] = useState(false);
@@ -1977,10 +2277,23 @@ function Stage4ColorCatch({
   const successRef = useRef(successes);
   const missRef = useRef(misses);
   const timeLeftRef = useRef(timeLeft);
+  const stage4Text = {
+    introMessage: isEn ? "Collect the target color!" : "指定された色を集めよう",
+    startMessage: isEn ? "Get 10 films in 30 seconds!" : "30秒以内に10GETを目指そう！",
+    timeUp: isEn ? "Time up!" : "時間切れ！",
+    targetLabel: isEn ? "TARGET COLOR" : "この色を取る",
+    completeCaption: isEn ? "Stained glass complete!" : "ステンドグラス完成！",
+  };
 
   useEffect(() => {
     successRef.current = successes;
   }, [successes]);
+
+  useEffect(() => {
+    if (status === "intro") {
+      setMessage(stage4Text.introMessage);
+    }
+  }, [language, status, stage4Text.introMessage]);
 
   useEffect(() => {
     missRef.current = misses;
@@ -2116,7 +2429,7 @@ function Stage4ColorCatch({
     activeCountRef.current = 1;
     setTarget(firstTarget);
     setCatcherX(50);
-    setMessage("30秒以内に10GETを目指そう！");
+    setMessage(stage4Text.startMessage);
     setDrops([createColorCellophaneDrop(colorDrops.slice(0, 3), undefined, firstTarget)]);
 
     gameClockTimerRef.current = window.setInterval(() => {
@@ -2141,7 +2454,7 @@ function Stage4ColorCatch({
         }
 
         setStatus("failed");
-        setMessage("時間切れ！");
+        setMessage(stage4Text.timeUp);
       }
     }, 1000);
 
@@ -2276,7 +2589,7 @@ function Stage4ColorCatch({
         <section className="phone-viewport phone-grid-bg clear-safe-area flex flex-col items-center px-4 text-center">
           <p className="text-[9px] text-[#00ff88]">STAGE 4 COMPLETE</p>
           <h1 className="mt-1 text-2xl font-black text-[#00ff88] mantle-glow">STAGE CLEAR!</h1>
-          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{stages[3].title}</p>
+          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{getStageTitle(4, language)}</p>
 
           <div className="mt-3 aspect-video w-full shrink-0 overflow-hidden border-2 border-white bg-black">
             <iframe
@@ -2293,16 +2606,13 @@ function Stage4ColorCatch({
           <div className="mt-3 w-full border-2 border-white bg-black p-3 text-left text-[10px] leading-[1.7] text-white/80">
             <p className="mb-1 text-[#00ff88]">COMMENT</p>
             <div className="clear-comment-scroll h-20 overflow-y-auto pr-2">
-              <p>
-                グローバルのキャンペーン、初参加作品です。
-                ステンドグラス風の作品は、黒い画用紙と5色のカラーセロファンの組み合わせで作っています。切り絵からの貼り付けなので、ほかの作品よりもシンプルですが時間はめちゃくちゃかかりました…晴れた日に光を通すとすごくキレイなのですが、なかなか晴れ間に出会えず動画が綺麗に撮れなかったのが心残りです。
-              </p>
+              <p>{getStageClearText(4, language).comment}</p>
             </div>
           </div>
 
           <div className="mt-2 flex w-full items-center justify-between border-2 border-[#00ff88] bg-black px-3 py-2 text-[10px]">
-            <span className="text-white/65">作品結果</span>
-            <span className="font-black text-[#00ff88]">Lucky Draw　$50(MNT)</span>
+            <span className="text-white/65">{getStageClearText(4, language).resultLabel}</span>
+            <span className="font-black text-[#00ff88]">{getStageClearText(4, language).result}</span>
           </div>
 
           <a
@@ -2311,12 +2621,12 @@ function Stage4ColorCatch({
             rel="noreferrer"
             target="_blank"
           >
-            投稿内容はこちら
+            {getStageClearText(4, language).postLink}
           </a>
 
           {demoMode ? <p className="mt-1 text-[8px] text-[#00ff88]">DEMO MODE: SAVE DISABLED</p> : null}
           <button className="pixel-button mt-auto w-full shrink-0 text-xs" type="button" onClick={onClear}>
-            BACK TO MAP
+            {getStageClearText(4, language).backToMap}
           </button>
         </section>
       </main>
@@ -2332,24 +2642,24 @@ function Stage4ColorCatch({
 
         {status === "intro" ? (
           <div className="flex min-h-0 flex-1 flex-col gap-2 py-2">
-            <QuestTitle>{stages[3].title}</QuestTitle>
+            <QuestTitle>{getStageTitle(4, language)}</QuestTitle>
             <figure className="shrink-0 overflow-hidden bg-black">
               <img alt="Mantle Spring Creative Marathon" className="block h-auto w-full" src="/assets/campaigns/stage4.jpg" />
             </figure>
-            <QuestGuide>指定されたTARGET COLORだけをキャッチしよう！</QuestGuide>
+            <QuestGuide>{isEn ? "Catch only the target color film!" : "指定されたTARGET COLORだけをキャッチしよう！"}</QuestGuide>
             <div className="grid grid-cols-3 gap-2 border-2 border-white/70 bg-black/90 p-3 text-center">
               <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">HOW TO PLAY</p>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black text-[#00ff88]">10 GET</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">正解でクリア</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Clear to win" : "正解でクリア"}</p>
               </div>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black">TARGET</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">指定色だけ取る</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Target only" : "指定色だけ取る"}</p>
               </div>
               <div>
                 <p className="text-[9px] font-black text-yellow-300">TIME</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">30秒チャレンジ</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "30 sec challenge" : "30秒チャレンジ"}</p>
               </div>
             </div>
             <QuestStartButtons demoMode={demoMode} onStart={startColorCatch} onSkip={() => setStatus("clear")} />
@@ -2362,7 +2672,7 @@ function Stage4ColorCatch({
                 <b>{timeLeft}</b>
               </div>
               <div className="stage4-target-chip">
-                <span className="stage4-hud-label">この色を取る</span>
+                <span className="stage4-hud-label">{stage4Text.targetLabel}</span>
                 <span className="stage4-target-main">
                   <span
                     className="stage4-target-swatch"
@@ -2464,7 +2774,7 @@ function Stage4ColorCatch({
                 </button>
               </div>
             ) : status === "completing" ? (
-              <div className="stage4-completing-caption shrink-0">ステンドグラス完成！</div>
+              <div className="stage4-completing-caption shrink-0">{stage4Text.completeCaption}</div>
             ) : (
               <div className="grid shrink-0 grid-cols-2 gap-2">
                 <button
@@ -2496,13 +2806,16 @@ function Stage4ColorCatch({
 
 function Stage5PizzaSlot({
   demoMode,
+  language,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [status, setStatus] = useState<PizzaStatus>("intro");
   const [round, setRound] = useState(1);
   const [tryCount, setTryCount] = useState(1);
@@ -2514,7 +2827,9 @@ function Stage5PizzaSlot({
     pizzaSlotSymbols[4],
   ]);
   const [stopped, setStopped] = useState([false, false, false]);
-  const [message, setMessage] = useState("ピザの注文を完成させよう");
+  const [message, setMessage] = useState(() =>
+    language === "en" ? "Complete the pizza order!" : "ピザの注文を完成させよう",
+  );
   const [luckyPopup, setLuckyPopup] = useState(false);
   const [ovenClosed, setOvenClosed] = useState(false);
   const spinTimerRef = useRef<number | null>(null);
@@ -2542,6 +2857,19 @@ function Stage5PizzaSlot({
   function currentTarget(nextRound = round) {
     return pizzaRoundTargets[nextRound - 1] ?? pizzaRoundTargets[0];
   }
+
+  function currentTargetHint(nextRound = round) {
+    return currentTarget(nextRound).hint[language];
+  }
+
+  const stage5Text = {
+    introMessage: isEn ? "Complete the pizza order!" : "ピザの注文を完成させよう",
+    retry: isEn ? "One more try!" : "もう一回！",
+    bonus: isEn ? "InternCat gives +1" : "InternCatが出たら+1",
+    footer: isEn
+      ? "Match the same symbols. InternCat adds one extra try!"
+      : "同じ種類のシンボルをそろえよう。猫が出たらチャンス追加！",
+  };
 
   function randomPizzaSymbol(nextRound = round) {
     const target = currentTarget(nextRound);
@@ -2592,12 +2920,18 @@ function Stage5PizzaSlot({
     return clearPizzaTimers;
   }, []);
 
+  useEffect(() => {
+    if (status === "intro") {
+      setMessage(stage5Text.introMessage);
+    }
+  }, [language, status, stage5Text.introMessage]);
+
   function resetAttempt(nextRound = round) {
     const initialReels = [randomPizzaSymbol(nextRound), randomPizzaSymbol(nextRound), randomPizzaSymbol(nextRound)];
     setReels(initialReels);
     setStopped([false, false, false]);
     stoppedRef.current = [false, false, false];
-    setMessage(currentTarget(nextRound).hint);
+    setMessage(currentTargetHint(nextRound));
     startSpin(nextRound);
   }
 
@@ -2608,7 +2942,7 @@ function Stage5PizzaSlot({
     setTryCount(1);
     setMaxTries(3);
     setPizzaProgress(0);
-    setMessage(pizzaRoundTargets[0].hint);
+    setMessage(pizzaRoundTargets[0].hint[language]);
     setLuckyPopup(false);
     setOvenClosed(false);
     setReels([randomPizzaSymbol(1), randomPizzaSymbol(1), randomPizzaSymbol(1)]);
@@ -2651,7 +2985,7 @@ function Stage5PizzaSlot({
     setTryCount(1);
     setMaxTries(3);
     setPizzaProgress(round);
-    setMessage(pizzaRoundTargets[nextRound - 1].hint);
+    setMessage(pizzaRoundTargets[nextRound - 1].hint[language]);
     setReels([randomPizzaSymbol(nextRound), randomPizzaSymbol(nextRound), randomPizzaSymbol(nextRound)]);
     setStopped([false, false, false]);
     stoppedRef.current = [false, false, false];
@@ -2683,10 +3017,11 @@ function Stage5PizzaSlot({
     const activeCount = activeReelCount();
     const finalSymbol = landingSymbol(round);
     const nextReels = reels.map((item, itemIndex) => (itemIndex === index ? finalSymbol : item));
+    const nextMaxTries = finalSymbol.kind === "lucky" ? maxTries + 1 : maxTries;
     setReels(nextReels);
 
     if (finalSymbol.kind === "lucky") {
-      setMaxTries((current) => current + 1);
+      setMaxTries(nextMaxTries);
       setLuckyPopup(true);
       window.setTimeout(() => setLuckyPopup(false), 1000);
     }
@@ -2704,13 +3039,13 @@ function Stage5PizzaSlot({
         return;
       }
 
-      if (tryCount >= maxTries) {
+      if (tryCount >= nextMaxTries) {
         failPizza();
         return;
       }
 
       setTryCount((current) => current + 1);
-      setMessage("もう一回！");
+      setMessage(stage5Text.retry);
       window.setTimeout(() => resetAttempt(round), 700);
       return;
     }
@@ -2722,7 +3057,7 @@ function Stage5PizzaSlot({
         <section className="phone-viewport phone-grid-bg clear-safe-area flex flex-col items-center px-4 text-center">
           <p className="text-[9px] text-[#00ff88]">STAGE 5 COMPLETE</p>
           <h1 className="mt-1 text-2xl font-black text-[#00ff88] mantle-glow">STAGE CLEAR!</h1>
-          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{stages[4].title}</p>
+          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{getStageTitle(5, language)}</p>
 
           <div className="mt-3 aspect-video w-full shrink-0 overflow-hidden border-2 border-white bg-black">
             <iframe
@@ -2739,16 +3074,13 @@ function Stage5PizzaSlot({
           <div className="mt-3 w-full border-2 border-white bg-black p-3 text-left text-[10px] leading-[1.7] text-white/80">
             <p className="mb-1 text-[#00ff88]">COMMENT</p>
             <div className="clear-comment-scroll h-20 overflow-y-auto pr-2">
-              <p>
-                最初、ポップアップカードだけ作ってたのですが、途中から「ピザデーなんやから、リアルピザいれたいぞ！」と思い、リアルピザシーンを入れました。実は、映像のピザの前にサイ●リアでピザとパペットの撮影したんですが、「宅配に見えないじゃん！」ということと「注文したピザには₿マークついてるじゃん」ってこだわりが爆発し、家族に頼み込んで夕飯にピザを買いに行きました（笑）
-                無事₿マークもチーズで作れて満足しましたが、その後、メインだったはずのポップアップカードとのストーリーが繋がらず、結局ポップアップカードはおまけみたいな位置になってしまいました😂
-              </p>
+              <p>{getStageClearText(5, language).comment}</p>
             </div>
           </div>
 
           <div className="mt-2 flex w-full items-center justify-between border-2 border-[#00ff88] bg-black px-3 py-2 text-[10px]">
-            <span className="text-white/65">作品結果</span>
-            <span className="font-black text-[#00ff88]">4-6位　$30 in MNT</span>
+            <span className="text-white/65">{getStageClearText(5, language).resultLabel}</span>
+            <span className="font-black text-[#00ff88]">{getStageClearText(5, language).result}</span>
           </div>
 
           <a
@@ -2757,12 +3089,12 @@ function Stage5PizzaSlot({
             rel="noreferrer"
             target="_blank"
           >
-            投稿内容はこちら
+            {getStageClearText(5, language).postLink}
           </a>
 
           {demoMode ? <p className="mt-1 text-[8px] text-[#00ff88]">DEMO MODE: SAVE DISABLED</p> : null}
           <button className="pixel-button mt-auto w-full shrink-0 text-xs" type="button" onClick={onClear}>
-            BACK TO MAP
+            {getStageClearText(5, language).backToMap}
           </button>
         </section>
       </main>
@@ -2794,24 +3126,24 @@ function Stage5PizzaSlot({
 
         {status === "intro" ? (
           <div className="flex min-h-0 flex-1 flex-col gap-2 py-2">
-            <QuestTitle>{stages[4].title}</QuestTitle>
+            <QuestTitle>{getStageTitle(5, language)}</QuestTitle>
             <figure className="shrink-0 overflow-hidden bg-black">
               <img alt="Bitcoin Pizza Day キャンペーン" className="block h-auto w-full" src="/assets/campaigns/stage5.png" />
             </figure>
-            <QuestGuide>生地、具材、Mantle仕上げをそろえてピザを完成させよう！</QuestGuide>
+            <QuestGuide>{isEn ? "Collect dough, cheese, and the Mantle finish to complete the pizza!" : "生地、具材、Mantle仕上げをそろえてピザを完成させよう！"}</QuestGuide>
             <div className="grid grid-cols-3 gap-2 border-2 border-white/70 bg-black/90 p-3 text-center">
               <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">HOW TO PLAY</p>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black text-[#00ff88]">ROUND 1</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">生地</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Dough" : "生地"}</p>
               </div>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black">ROUND 2</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">具材</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Cheese" : "具材"}</p>
               </div>
               <div>
                 <p className="text-[9px] font-black text-yellow-300">ROUND 3</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">Mantle印</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Mantle mark" : "Mantle印"}</p>
               </div>
             </div>
             <QuestStartButtons demoMode={demoMode} onStart={startPizza} onSkip={() => setStatus("clear")} />
@@ -2835,13 +3167,13 @@ function Stage5PizzaSlot({
                     </span>
                   )}
                 </span>
-                <strong>{stage5Target.hint}</strong>
+                <strong>{stage5Target.hint[language]}</strong>
               </div>
               <div className="stage5-bonus-hint">
                 <span className="stage5-bonus-cat">
                   <img alt="InternCat" src="/assets/stage5/lucky-cat.png" />
                 </span>
-                <b>InternCatが出たら+1</b>
+                <b>{stage5Text.bonus}</b>
               </div>
             </div>
 
@@ -2930,7 +3262,7 @@ function Stage5PizzaSlot({
                 </button>
               </div>
             ) : (
-              <p className="shrink-0 text-[8px] text-white/55">同じ種類のシンボルをそろえよう。猫が出たらチャンス追加！</p>
+              <p className="shrink-0 text-[8px] text-white/55">{stage5Text.footer}</p>
             )}
           </div>
         )}
@@ -2945,28 +3277,58 @@ function Stage5PizzaSlot({
 
 function Stage6SchoolSort({
   demoMode,
+  language,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [status, setStatus] = useState<SchoolSortStatus>("intro");
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(20);
   const [currentItem, setCurrentItem] = useState(schoolSortItems[0]);
-  const [message, setMessage] = useState("アイテムを正しいカテゴリへ仕分けよう");
+  const [message, setMessage] = useState(() =>
+    language === "en" ? "Sort each item into the right category!" : "アイテムを正しいカテゴリへ仕分けよう",
+  );
   const [reaction, setReaction] = useState("Class starts!");
   const [fallKey, setFallKey] = useState(0);
   const timerRef = useRef<number | null>(null);
   const itemTimeoutRef = useRef<number | null>(null);
   const sortStartRef = useRef(0);
   const sortScoreRef = useRef(score);
+  const stage6Text = {
+    introMessage: isEn ? "Sort each item into the right category!" : "アイテムを正しいカテゴリへ仕分けよう",
+    playGuide: isEn ? "Use A/S/D keys, or tap the buttons to sort!" : "A/S/Dキー、またはボタンで仕分けよう",
+    question: isEn ? "Which category?" : "どのカテゴリかな？",
+    itemPrompt: (itemLabel: string) => (isEn ? `Sort ${itemLabel} into the right box!` : `${itemLabel} を正しい箱へ！`),
+    blackboardHint: isEn ? "Sort with A / S / D" : "A / S / Dで仕分けよう",
+    timeUpMessage: (correctLabel: string) => (isEn ? `Time up! Answer: ${correctLabel} -1` : `時間切れ！ 正解は「${correctLabel}」 -1`),
+    wrongMessage: (correctLabel: string) => (isEn ? `Wrong. Answer: ${correctLabel} -1` : `ちがいます。正解は「${correctLabel}」 -1`),
+  };
 
   useEffect(() => {
     sortScoreRef.current = score;
   }, [score]);
+
+  useEffect(() => {
+    if (status === "intro") {
+      setMessage(stage6Text.introMessage);
+    }
+  }, [language, status, stage6Text.introMessage]);
+
+  function getSortCategoryLabel(category?: SortCategory) {
+    if (category === "school") {
+      return isEn ? "SCHOOL" : "学校";
+    }
+    if (category === "mantle") {
+      return "MANTLE";
+    }
+    return isEn ? "OTHER" : "その他";
+  }
 
   function clearSortTimers() {
     if (timerRef.current !== null) {
@@ -3007,13 +3369,8 @@ function Stage6SchoolSort({
       setScore((current) => current - 1);
       sortScoreRef.current -= 1;
       const timedOutItem = schoolSortItems.find((item) => item.label === itemLabel);
-      const correctLabel =
-        timedOutItem?.category === "school"
-          ? "学校"
-          : timedOutItem?.category === "mantle"
-            ? "MANTLE"
-            : "その他";
-      setMessage(`時間切れ！ 正解は「${correctLabel}」 -1`);
+      const correctLabel = getSortCategoryLabel(timedOutItem?.category);
+      setMessage(stage6Text.timeUpMessage(correctLabel));
       setReaction("Oops!");
       const nextItem = pickSortItem(itemLabel);
       setCurrentItem(nextItem);
@@ -3032,7 +3389,7 @@ function Stage6SchoolSort({
     setTimeLeft(20);
     setCurrentItem(firstItem);
     setFallKey(0);
-    setMessage("A/S/Dキー、またはボタンで仕分けよう");
+    setMessage(stage6Text.playGuide);
     setReaction("Class starts!");
 
     timerRef.current = window.setInterval(() => {
@@ -3066,9 +3423,8 @@ function Stage6SchoolSort({
     } else {
       setScore((current) => current - 1);
       sortScoreRef.current -= 1;
-      const correctLabel =
-        currentItem.category === "school" ? "学校" : currentItem.category === "mantle" ? "MANTLE" : "その他";
-      setMessage(`ちがいます。正解は「${correctLabel}」 -1`);
+      const correctLabel = getSortCategoryLabel(currentItem.category);
+      setMessage(stage6Text.wrongMessage(correctLabel));
       setReaction("Oops!");
     }
 
@@ -3109,7 +3465,7 @@ function Stage6SchoolSort({
         <section className="phone-viewport phone-grid-bg clear-safe-area flex flex-col items-center px-4 text-center">
           <p className="text-[9px] text-[#00ff88]">STAGE 6 COMPLETE</p>
           <h1 className="mt-1 text-2xl font-black text-[#00ff88] mantle-glow">STAGE CLEAR!</h1>
-          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{stages[5].title}</p>
+          <p className="mt-2 whitespace-pre-line text-[10px] font-black leading-4">{getStageTitle(6, language)}</p>
 
           <div className="mt-3 aspect-video w-full shrink-0 overflow-hidden border-2 border-white bg-black">
             <iframe
@@ -3126,18 +3482,13 @@ function Stage6SchoolSort({
           <div className="mt-3 w-full border-2 border-white bg-black p-3 text-left text-[10px] leading-[1.7] text-white/80">
             <p className="mb-1 text-[#00ff88]">COMMENT</p>
             <div className="clear-comment-scroll h-20 overflow-y-auto pr-2">
-              <p>
-                1番苦しかったのはこの作品かもってくらい悩みながら作りました。
-                AIに詳しくない人間がAIについて先生のフリして語るとか…ハードル高すぎ！
-                結果、AI関連なのに画用紙を駆使したフィジカルアートと手入力のスライド、ずんだもんメーカーでイントネーションを調整しながら音声入力…と、AIとは程遠いアナログな作り方をした作品が出来上がりました😂
-                内容に不安もあったものの、作品は過去一の反響を頂き、約7000インプとたくさんの人に見て頂けました！
-              </p>
+              <p>{getStageClearText(6, language).comment}</p>
             </div>
           </div>
 
           <div className="mt-2 flex w-full items-center justify-between border-2 border-[#00ff88] bg-black px-3 py-2 text-[10px]">
-            <span className="text-white/65">作品結果</span>
-            <span className="font-black text-[#00ff88]">AI部門最優秀賞　200USDT</span>
+            <span className="text-white/65">{getStageClearText(6, language).resultLabel}</span>
+            <span className="font-black text-[#00ff88]">{getStageClearText(6, language).result}</span>
           </div>
 
           <a
@@ -3146,12 +3497,12 @@ function Stage6SchoolSort({
             rel="noreferrer"
             target="_blank"
           >
-            投稿内容はこちら
+            {getStageClearText(6, language).postLink}
           </a>
 
           {demoMode ? <p className="mt-1 text-[8px] text-[#00ff88]">DEMO MODE: SAVE DISABLED</p> : null}
           <button className="pixel-button mt-auto w-full shrink-0 text-xs" type="button" onClick={onClear}>
-            BACK TO MAP
+            {getStageClearText(6, language).backToMap}
           </button>
         </section>
       </main>
@@ -3165,24 +3516,24 @@ function Stage6SchoolSort({
 
         {status === "intro" ? (
           <div className="flex min-h-0 flex-1 flex-col gap-2 py-2">
-            <QuestTitle>{stages[5].title}</QuestTitle>
+            <QuestTitle>{getStageTitle(6, language)}</QuestTitle>
             <figure className="shrink-0 overflow-hidden bg-black">
               <img alt="Mantle School キャンペーン" className="block h-auto w-full" src="/assets/campaigns/stage6.jpg" />
             </figure>
-            <QuestGuide>アイテムをSCHOOL・MANTLE・OTHERへ仕分けよう！</QuestGuide>
+            <QuestGuide>{isEn ? "Sort each item into SCHOOL, MANTLE, or OTHER!" : "アイテムをSCHOOL・MANTLE・OTHERへ仕分けよう！"}</QuestGuide>
             <div className="grid grid-cols-3 gap-2 border-2 border-white/70 bg-black/90 p-3 text-center">
               <p className="col-span-3 text-left text-[9px] font-black text-[#00ff88]">HOW TO PLAY</p>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black text-[#00ff88]">20 SEC</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">制限時間</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Time limit" : "制限時間"}</p>
               </div>
               <div className="border-r border-white/20 pr-2">
                 <p className="text-[9px] font-black">+1 / -1</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">正解 / ミス</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Correct / Miss" : "正解 / ミス"}</p>
               </div>
               <div>
                 <p className="text-[9px] font-black text-yellow-300">8 PT</p>
-                <p className="mt-1 text-[8px] leading-3 text-white/60">クリア</p>
+                <p className="mt-1 text-[8px] leading-3 text-white/60">{isEn ? "Clear" : "クリア"}</p>
               </div>
             </div>
             <QuestStartButtons demoMode={demoMode} onStart={startSchoolSort} onSkip={() => setStatus("clear")} />
@@ -3202,8 +3553,8 @@ function Stage6SchoolSort({
 
             <div className="stage6-blackboard">
               <span>QUESTION</span>
-              <strong>{status === "failed" ? "TIME UP!" : "どのカテゴリかな？"}</strong>
-              <p>{status === "failed" ? `SCORE ${score} / 8` : `${currentItem.label} を正しい箱へ！`}</p>
+              <strong>{status === "failed" ? "TIME UP!" : stage6Text.question}</strong>
+              <p>{status === "failed" ? `SCORE ${score} / 8` : stage6Text.itemPrompt(currentItem.label)}</p>
             </div>
 
             <div className={`stage6-classroom ${status === "failed" ? "is-failed" : ""}`}>
@@ -3224,9 +3575,9 @@ function Stage6SchoolSort({
                     <div className="stage6-side-item">
                       <span>{currentItem.icon}</span>
                       <strong>{currentItem.label}</strong>
-                      <small>{schoolSortHints[currentItem.label]}</small>
+                      <small>{schoolSortHints[language][currentItem.label]}</small>
                     </div>
-                    <p>A / S / Dで仕分けよう</p>
+                    <p>{stage6Text.blackboardHint}</p>
                   </div>
                 )}
               </div>
@@ -3287,15 +3638,18 @@ function Stage6SchoolSort({
 
 function BossStage({
   demoMode,
+  language,
   onBattleClear,
   onClear,
   onBack,
 }: {
   demoMode: boolean;
+  language: Language;
   onBattleClear: () => void;
   onClear: () => void;
   onBack: () => void;
 }) {
+  const isEn = language === "en";
   const [phase, setPhase] = useState<BossPhase>("intro");
   const [bossIndex, setBossIndex] = useState(0);
   const [playerScore, setPlayerScore] = useState(0);
@@ -3303,7 +3657,9 @@ function BossStage({
   const [playerX, setPlayerX] = useState(50);
   const [bossX, setBossX] = useState(50);
   const [ball, setBall] = useState({ x: 50, y: 50, vx: 2.4, vy: 2.6 });
-  const [message, setMessage] = useState("Mantle JP no sannin ga arawareta!");
+  const [message, setMessage] = useState(() =>
+    language === "en" ? "The three Mantle JP bosses appeared!" : "Mantle JPの3人が現れた！",
+  );
   const [countdown, setCountdown] = useState<number | null>(null);
   const [victoryDialogueIndex, setVictoryDialogueIndex] = useState(0);
   const [victoryChestOpen, setVictoryChestOpen] = useState(false);
@@ -3319,6 +3675,23 @@ function BossStage({
   const rallyPausedRef = useRef(false);
   const rallyIdRef = useRef(0);
   const scoredRallyIdRef = useRef(-1);
+  const bossText = {
+    appeared: isEn ? "The three Mantle JP bosses appeared!" : "Mantle JPの3人が現れた！",
+    defeatedAll: isEn ? "You defeated the three Mantle JP bosses!" : "Mantle JPの3人を倒した！",
+    retryFrom: (name: string) => (isEn ? `Retry from ${name}` : `${name}から再挑戦`),
+    chestOpened: isEn ? "Chest opened" : "宝箱が開きました",
+    openChestLabel: isEn ? "Open chest" : "宝箱を開く",
+    chestOpenAlt: isEn ? "Opened treasure chest" : "開いた宝箱",
+    chestClosedAlt: isEn ? "Closed treasure chest" : "閉じた宝箱",
+    toEnding: isEn ? "To the ending..." : "エンディングへ…",
+    openChest: isEn ? "Open chest ▶" : "宝箱を開く ▶",
+  };
+
+  useEffect(() => {
+    if (phase === "intro") {
+      setMessage(bossText.appeared);
+    }
+  }, [bossText.appeared, phase]);
 
   function openVictoryChest() {
     if (victoryChestOpen) {
@@ -3411,7 +3784,7 @@ function BossStage({
           setPhase("victory");
           setVictoryDialogueIndex(0);
           setVictoryChestOpen(false);
-          setMessage("Mantle JP no sannin wo taoshita!");
+          setMessage(bossText.defeatedAll);
           return;
         }
         const nextBoss = bossIndexRef.current + 1;
@@ -3651,14 +4024,27 @@ function BossStage({
               ))}
             </div>
             <div className="border-2 border-white p-4 text-left text-[11px] leading-6">
-              <p className="text-[#00ff88]">Mantle JPの3人が現れた！</p>
-              <p>Aki「ここまでくるとは！すごいです！」</p>
-              <p>Takimi「さぁ、君の成長を見せてくれ。」</p>
-              <p>うめぇ「勝負だ！」</p>
+              {isEn ? (
+                <>
+                  <p className="text-[#00ff88]">The three Mantle JP bosses appeared!</p>
+                  <p>Aki: "You made it this far! Amazing!"</p>
+                  <p>Takimi: "Now, show me how much you've grown."</p>
+                  <p>Umee: "Let's battle!"</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-[#00ff88]">Mantle JPの3人が現れた！</p>
+                  <p>Aki「ここまでくるとは！すごいです！」</p>
+                  <p>Takimi「さぁ、君の成長を見せてくれ。」</p>
+                  <p>うめぇ「勝負だ！」</p>
+                </>
+              )}
             </div>
             <div className="text-[10px] leading-5 text-white/60">
-              <p>各Bossから1点取れば勝利。失敗できるのは3回まで。</p>
-              <p className="font-black text-[#00ff88]">ラケットの端で返すほど、鋭い変化球になります。</p>
+              <p>{isEn ? "Score 1 point against each boss to win. You have 3 chances." : "各Bossから1点取れば勝利。失敗できるのは3回まで。"}</p>
+              <p className="font-black text-[#00ff88]">
+                {isEn ? "Hit with the edge of your racket to curve the ball harder." : "ラケットの端で返すほど、鋭い変化球になります。"}
+              </p>
             </div>
             <button className="pixel-button w-full" type="button" onClick={() => showBossIntro(0)}>
               START BATTLE
@@ -3707,7 +4093,7 @@ function BossStage({
                   <div>
                     <p className="text-6xl">⚔️</p>
                     <p className="mt-3 text-3xl font-black">DEFEAT</p>
-                    <p className="mt-2 text-xs text-[#00ff88]">{currentBoss.name}から再挑戦</p>
+                    <p className="mt-2 text-xs text-[#00ff88]">{bossText.retryFrom(currentBoss.name)}</p>
                   </div>
                 </div>
               ) : null}
@@ -3814,7 +4200,7 @@ function BossStage({
             <div className="grid h-24 w-full shrink-0 place-items-center">
               {victoryDialogueIndex >= 4 ? (
                 <button
-                  aria-label={victoryChestOpen ? "宝箱が開きました" : "宝箱を開く"}
+                  aria-label={victoryChestOpen ? bossText.chestOpened : bossText.openChestLabel}
                   className="w-28 transition active:scale-95"
                   disabled={victoryChestOpen}
                   type="button"
@@ -3827,7 +4213,7 @@ function BossStage({
                   }}
                 >
                   <img
-                    alt={victoryChestOpen ? "開いた宝箱" : "閉じた宝箱"}
+                    alt={victoryChestOpen ? bossText.chestOpenAlt : bossText.chestClosedAlt}
                     className="block h-auto w-full object-contain drop-shadow-[0_5px_5px_#000]"
                     src={victoryChestOpen ? "/assets/chest/chest_open.png" : "/assets/chest/chest_closed.png"}
                   />
@@ -3851,13 +4237,13 @@ function BossStage({
                 {bossVictoryDialogues[victoryDialogueIndex].speaker}
               </span>
               <span className="mt-3 block min-h-12 text-[12px] font-bold leading-6 text-white" aria-live="polite">
-                {bossVictoryDialogues[victoryDialogueIndex].text}
+                {bossVictoryDialogues[victoryDialogueIndex].text[language]}
               </span>
               <span className="absolute bottom-2 right-3 animate-pulse text-[10px] text-[#00ff88]">
                 {victoryDialogueIndex === bossVictoryDialogues.length - 1
                   ? victoryChestOpen
-                    ? "エンディングへ…"
-                    : "宝箱を開く ▶"
+                    ? bossText.toEnding
+                    : bossText.openChest
                   : "▼"}
               </span>
             </button>
@@ -3879,6 +4265,7 @@ export default function Home() {
   const [demoMode, setDemoMode] = useState(false);
   const [activeStage, setActiveStage] = useState<StageId>(1);
   const [castleRevealPending, setCastleRevealPending] = useState(false);
+  const [language, setLanguage] = useState<Language>("ja");
   const [musicEnabled, setMusicEnabled] = useState(true);
   const gameMusicRef = useRef<HTMLAudioElement | null>(null);
   const musicTrackRef = useRef("");
@@ -3888,6 +4275,7 @@ export default function Home() {
     setSave(loadedSave);
     setSaveExists(hasAnySave());
     setMusicEnabled(window.localStorage.getItem(musicEnabledKey) !== "false");
+    setLanguage(window.localStorage.getItem(languageKey) === "en" ? "en" : "ja");
     if (
       allStagesCleared(loadedSave) &&
       !loadedSave.bossCleared &&
@@ -3905,6 +4293,14 @@ export default function Home() {
         gameMusicRef.current.pause();
         gameMusicRef.current.currentTime = 0;
       }
+      return next;
+    });
+  }
+
+  function toggleLanguage() {
+    setLanguage((current) => {
+      const next: Language = current === "ja" ? "en" : "ja";
+      window.localStorage.setItem(languageKey, next);
       return next;
     });
   }
@@ -4029,10 +4425,12 @@ export default function Home() {
     return (
       <StartScreen
         hasSave={saveExists}
+        language={language}
         musicEnabled={musicEnabled}
         onContinue={continueGame}
         onDemo={startDemoMode}
         onStart={startNewGame}
+        onToggleLanguage={toggleLanguage}
         onToggleMusic={toggleMusic}
       />
     );
@@ -4076,6 +4474,7 @@ export default function Home() {
       return (
         <Stage1WordPuzzle
           demoMode={demoMode}
+          language={language}
           onBack={openMap}
           onClear={() => clearStage(1)}
         />
@@ -4086,6 +4485,7 @@ export default function Home() {
       return (
         <Stage2CraftCombo
           demoMode={demoMode}
+          language={language}
           onBack={openMap}
           onClear={() => clearStage(2)}
         />
@@ -4096,6 +4496,7 @@ export default function Home() {
       return (
         <Stage3PancakeFlip
           demoMode={demoMode}
+          language={language}
           onBack={openMap}
           onClear={() => clearStage(3)}
         />
@@ -4106,6 +4507,7 @@ export default function Home() {
       return (
         <Stage4ColorCatch
           demoMode={demoMode}
+          language={language}
           onBack={openMap}
           onClear={() => clearStage(4)}
         />
@@ -4116,6 +4518,7 @@ export default function Home() {
       return (
         <Stage5PizzaSlot
           demoMode={demoMode}
+          language={language}
           onBack={openMap}
           onClear={() => clearStage(5)}
         />
@@ -4126,6 +4529,7 @@ export default function Home() {
       return (
         <Stage6SchoolSort
           demoMode={demoMode}
+          language={language}
           onBack={openMap}
           onClear={() => clearStage(6)}
         />
@@ -4146,6 +4550,7 @@ export default function Home() {
     return (
       <BossStage
         demoMode={demoMode}
+        language={language}
         onBack={openMap}
         onBattleClear={() => playMusic("/assets/audio/mantle_win.mp3")}
         onClear={clearBoss}
@@ -4153,5 +4558,5 @@ export default function Home() {
     );
   }
 
-  return <EdEndingScreen onBack={closeEnding} />;
+  return <EdEndingScreen language={language} onBack={closeEnding} />;
 }

@@ -6,9 +6,28 @@ import { mantleJpEdCharacters, type MantleJpEdCharacter } from "./mantlejpEdChar
 
 const TOTAL_SLIDES = 17;
 const AUTO_ADVANCE_MS = 6500;
+type Language = "ja" | "en";
+
+const awardEnglish: Record<string, string> = {
+  "🎎ひな祭りイベント — ベストアート賞": "Hinamatsuri Event — Best Art Award",
+  "🎎ひな祭りイベント — ベストストーリー賞": "Hinamatsuri Event — Best Story Award",
+  "🌸新学期応援キャンペーン — AI部門 最優秀賞": "New Semester Support Campaign — AI Grand Prize",
+  "🌸新学期応援キャンペーン — AI部門 優秀賞": "New Semester Support Campaign — AI Excellence Award",
+  "🌸新学期応援キャンペーン — DeFi部門 最優秀賞": "New Semester Support Campaign — DeFi Grand Prize",
+  "🌸新学期応援キャンペーン — DeFi部門 優秀賞": "New Semester Support Campaign — DeFi Excellence Award",
+  "🌸新学期応援キャンペーン — RWA部門 最優秀賞": "New Semester Support Campaign — RWA Grand Prize",
+  "🌸新学期応援キャンペーン — RWA部門 優秀賞": "New Semester Support Campaign — RWA Excellence Award",
+  "Mantle × RWA — 最優秀賞": "Mantle × RWA — Grand Prize",
+  "Mantle × RWA — 2位": "Mantle × RWA — 2nd Place",
+  "Mantle × RWA — 3位": "Mantle × RWA — 3rd Place",
+};
 
 function assetPath(path: string) {
   return `/assets/ed/${path.replace(/^assets\//, "")}`;
+}
+
+function getAwardText(award: string, language: Language) {
+  return language === "en" ? awardEnglish[award] ?? award : award;
 }
 
 function Sparkles() {
@@ -40,20 +59,37 @@ function CatImage({ character, sizes = "55vw" }: { character: MantleJpEdCharacte
   );
 }
 
-function IntroSlide() {
+function IntroSlide({ language }: { language: Language }) {
+  const isEn = language === "en";
   return (
     <div className="ed-slide flex h-full w-full flex-col items-center justify-center text-center">
       <p className="text-[10px] text-white/55">COMPANION INTRODUCTION</p>
       <div className="my-10 h-px w-20 bg-[#00ff88]" />
-      <h2 className="text-4xl font-black leading-relaxed text-[#00ff88] mantle-glow">仲間紹介</h2>
-      <p className="mt-8 text-[12px] leading-7 text-white/75">一緒に冒険した<br />戦友たちを紹介します！</p>
+      <h2 className="text-4xl font-black leading-relaxed text-[#00ff88] mantle-glow">
+        {isEn ? "Companions" : "仲間紹介"}
+      </h2>
+      <p className="mt-8 text-[12px] leading-7 text-white/75">
+        {isEn ? (
+          <>
+            Meet the friends
+            <br />
+            who shared this adventure!
+          </>
+        ) : (
+          <>
+            一緒に冒険した
+            <br />
+            戦友たちを紹介します！
+          </>
+        )}
+      </p>
       <div className="my-10 h-px w-20 bg-[#00ff88]" />
       <p className="text-[9px] text-white/40">MANTLE QUEST 2026</p>
     </div>
   );
 }
 
-function WinnerSlide({ character }: { character: MantleJpEdCharacter }) {
+function WinnerSlide({ character, language }: { character: MantleJpEdCharacter; language: Language }) {
   return (
     <div className="ed-slide flex h-full w-full min-h-0 flex-col items-center text-center">
       <div className="relative min-h-0 w-full flex-1 overflow-hidden border-2 border-[#00ff88] bg-[#07120c] shadow-[0_0_18px_rgba(0,255,136,0.18)]">
@@ -86,11 +122,11 @@ function WinnerSlide({ character }: { character: MantleJpEdCharacter }) {
       </div>
 
       <div className="mt-3 w-full shrink-0 border-2 border-white bg-black p-3 text-left">
-        <p className="mb-2 text-[8px] text-[#00ff88]">受賞履歴</p>
+        <p className="mb-2 text-[8px] text-[#00ff88]">{language === "en" ? "AWARD HISTORY" : "受賞履歴"}</p>
         <div className="clear-comment-scroll max-h-20 overflow-y-auto pr-1">
           {character.awards.map((award) => (
             <p key={award} className="mb-1 text-[9px] font-bold leading-4 text-white/85">
-              {award}
+              {getAwardText(award, language)}
             </p>
           ))}
         </div>
@@ -99,7 +135,7 @@ function WinnerSlide({ character }: { character: MantleJpEdCharacter }) {
   );
 }
 
-function SupporterSlide({ character }: { character: MantleJpEdCharacter }) {
+function SupporterSlide({ character, language }: { character: MantleJpEdCharacter; language: Language }) {
   return (
     <div className="ed-slide flex h-full w-full min-h-0 flex-col items-center text-center">
       <p className="text-[9px] text-white/55">PEOPLE SUPPORTING THE JAPANESE COMMUNITY</p>
@@ -135,7 +171,9 @@ function SupporterSlide({ character }: { character: MantleJpEdCharacter }) {
       </div>
 
       <div className="mt-3 w-full shrink-0 border-2 border-white bg-black p-3 text-center">
-        <p className="text-[9px] font-bold leading-5 text-white/85">Mantleコミュニティを支えてくれる人</p>
+        <p className="text-[9px] font-bold leading-5 text-white/85">
+          {language === "en" ? "A supporter of the Mantle Japanese community" : "Mantleコミュニティを支えてくれる人"}
+        </p>
       </div>
     </div>
   );
@@ -173,7 +211,7 @@ function GroupSlide() {
   );
 }
 
-export default function EndingScreen({ onBack }: { onBack: () => void }) {
+export default function EndingScreen({ language, onBack }: { language: Language; onBack: () => void }) {
   const [slideIndex, setSlideIndex] = useState(0);
   const winners = useMemo(() => mantleJpEdCharacters.filter((character) => character.category === "winner"), []);
   const supporters = useMemo(
@@ -219,9 +257,9 @@ export default function EndingScreen({ onBack }: { onBack: () => void }) {
         </header>
 
         <div key={slideIndex} className="relative z-10 my-2 min-h-0 flex-1 overflow-hidden border-2 border-white bg-black/85 p-2">
-          {slideIndex === 0 ? <IntroSlide /> : null}
-          {winner ? <WinnerSlide character={winner} /> : null}
-          {supporter ? <SupporterSlide character={supporter} /> : null}
+          {slideIndex === 0 ? <IntroSlide language={language} /> : null}
+          {winner ? <WinnerSlide character={winner} language={language} /> : null}
+          {supporter ? <SupporterSlide character={supporter} language={language} /> : null}
           {slideIndex === 16 ? <GroupSlide /> : null}
         </div>
 
